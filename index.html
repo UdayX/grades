@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>grades</title>
+    <meta name="description" content="Music, seen as a linear gradient. Drop a track and modulate it like a synth." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="bar">
+        <div class="bar-left">
+          <span class="mark" aria-hidden="true"></span>
+          <h1 class="wordmark">grades</h1>
+          <span class="bar-divider" aria-hidden="true"></span>
+          <p class="track" id="track-name">No track</p>
+          <span class="pill" id="tempo-pill" hidden></span>
+          <label class="field field-inline" id="input-field" hidden>
+            <span class="sr-only">Audio input</span>
+            <select class="select" id="input-device"></select>
+          </label>
+        </div>
+
+        <div class="bar-right">
+          <button class="icon-btn" id="btn-load" type="button" title="Load a track">
+            <span class="sr-only">Load a track</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7.2 1h1.6v7.2l2.5-2.5 1.1 1.1L8 11.3 3.6 6.8l1.1-1.1 2.5 2.5z"/><path d="M2 12h12v1.6H2z"/></svg>
+          </button>
+          <button class="icon-btn" id="btn-mic" type="button" title="Listen to an audio input">
+            <span class="sr-only">Listen to an audio input</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a2 2 0 012 2v4a2 2 0 11-4 0v-4a2 2 0 012-2z"/><path d="M3.5 7a4.5 4.5 0 009 0H14a6 6 0 01-5.2 5.95V15H7.2v-2.05A6 6 0 012 7z"/></svg>
+          </button>
+          <button class="icon-btn" id="btn-midi" type="button" aria-pressed="false" title="Lock the beat to MIDI clock from DJ software">
+            <span class="sr-only">Lock the beat to MIDI clock</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.2a6.8 6.8 0 100 13.6A6.8 6.8 0 008 1.2zm0 1.6a5.2 5.2 0 110 10.4 5.2 5.2 0 010-10.4z"/><circle cx="8" cy="5" r="1"/><circle cx="5" cy="6.7" r="1"/><circle cx="11" cy="6.7" r="1"/><circle cx="5.9" cy="10" r="1"/><circle cx="10.1" cy="10" r="1"/></svg>
+          </button>
+          <button class="icon-btn" id="btn-poster" type="button" aria-pressed="false" title="The whole piece as one frame (P)">
+            <span class="sr-only">Show the whole piece as one frame</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h5v7H2zM8 2h6v4H8zM8 7h6v7H8zM2 10h5v4H2z"/></svg>
+          </button>
+          <button class="icon-btn" id="btn-full" type="button" title="Full screen (F)">
+            <span class="sr-only">Full screen</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h5v1.6H3.6V7H2zM9 2h5v5h-1.6V3.6H9zM2 9h1.6v3.4H7V14H2zM12.4 9H14v5H9v-1.6h3.4z"/></svg>
+          </button>
+
+          <span class="bar-divider" aria-hidden="true"></span>
+
+          <label class="field field-inline">
+            <span class="sr-only">Export size</span>
+            <select class="select" id="size"></select>
+          </label>
+          <button class="btn btn-primary" id="btn-export" type="button">Export PNG</button>
+        </div>
+      </header>
+
+      <main class="stage">
+        <div class="viewport">
+          <section class="panel canvas-panel" id="canvas-panel" aria-label="Visualisation">
+            <div class="canvas-host" id="canvas-host"></div>
+            <div class="label-layer" id="label-layer" aria-hidden="true"></div>
+
+            <button class="resume" id="btn-resume" type="button" hidden>
+              <span class="sr-only">Play</span>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3l9 5-9 5z"/></svg>
+            </button>
+
+            <div class="empty" id="empty">
+              <h2 class="empty-title">Drop a track here</h2>
+              <p class="empty-note">
+                MP3, WAV, FLAC or M4A. Nothing is uploaded &mdash; the file is read in this browser.
+              </p>
+              <button class="btn btn-primary" id="btn-empty-load" type="button">Choose a file</button>
+              <p class="empty-note">
+                or <button class="link" id="btn-empty-mic" type="button">listen to an input</button> &mdash;
+                a microphone for live music, or a loopback device carrying your DJ software.
+              </p>
+            </div>
+
+            <p class="analysing" id="analysing" hidden>Reading the track <span id="analysing-pct">0%</span></p>
+          </section>
+
+          <section class="panel take" aria-label="The whole track">
+            <div class="take-head">
+              <h2 class="take-title">The take</h2>
+
+              <div class="transport" id="transport" hidden>
+                <button class="icon-btn" id="btn-back" type="button" title="Back to the start (Home)">
+                  <span class="sr-only">Back to the start</span>
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h1.6v10H4zM13 3v10L6 8z"/></svg>
+                </button>
+                <button class="icon-btn" id="btn-play" type="button" aria-pressed="true" title="Pause (space)">
+                  <span class="sr-only" id="play-label">Pause</span>
+                  <svg viewBox="0 0 16 16" aria-hidden="true" id="icon-pause"><path d="M4 3h3v10H4zM9 3h3v10H9z"/></svg>
+                  <svg viewBox="0 0 16 16" aria-hidden="true" id="icon-play" hidden><path d="M4 3l9 5-9 5z"/></svg>
+                </button>
+                <button class="icon-btn" id="btn-loop" type="button" aria-pressed="true" title="Loop the track">
+                  <span class="sr-only">Loop</span>
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6a3 3 0 013-3h7v1.6H6A1.4 1.4 0 004.6 6v1H3zm10 4a3 3 0 01-3 3H3v-1.6h7a1.4 1.4 0 001.4-1.4V9H13z"/><path d="M11 1.4L14.2 4.3 11 7zM5 9l-3.2 2.7L5 14.6z"/></svg>
+                </button>
+                <p class="clock num" id="clock">0:00</p>
+              </div>
+
+              <p class="take-note" id="reading" aria-live="polite"></p>
+            </div>
+            <div class="take-strip" id="take-strip" role="slider" tabindex="0"
+                 aria-label="Position in track" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <canvas id="take-canvas"></canvas>
+              <div class="playhead" id="playhead" hidden></div>
+            </div>
+          </section>
+        </div>
+
+        <aside class="panel rail" id="rail" aria-label="Controls">
+          <div class="rail-scroll" id="rail-scroll"></div>
+          <div class="rail-foot">
+            <button class="btn btn-wide" id="btn-reseed" type="button">New cut</button>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <input type="file" id="file" accept="audio/*" hidden />
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "name": "grades",
+  "version": "0.1.0",
+  "description": "grades — procedural music visualised as linear gradients.",
+  "license": "GPL-3.0-or-later",
+  "author": "Uday",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/UdayX/grades.git"
+  },
+  "homepage": "https://github.com/UdayX/grades#readme",
+  "keywords": [
+    "music-visualization",
+    "audio-analysis",
+    "gradient",
+    "generative-art",
+    "oklch",
+    "p5js",
+    "webgl",
+    "dsp",
+    "midi-clock"
+  ],
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "check": "tsc --noEmit && for t in audio/features audio/fft audio/key audio/sections audio/offline audio/live audio/midi-clock render/color render/palette render/ramp render/composition render/labels render/journey; do node --experimental-strip-types src/$t.selftest.ts || exit 1; done"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.11"
+  },
+  "dependencies": {
+    "p5": "^2.4.0"
+  }
+}

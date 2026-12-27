@@ -1,0 +1,717 @@
+/* grades — true-black flat (taste-skill app sheet, seed 967261432).
+   Elevation by lightness alone. No borders-plus-shadows, no glow, no glass.
+   The only colour in the chrome is --accent, and --accent is written every
+   frame from the track's own palette: the one data hue is the music. */
+
+:root {
+  --ground: #000000;
+  --surface: #111111;
+  --raised: #2a2a2a;
+  --border: #1a1a1a;
+  --rule: #161616;
+  --control: #444444;
+  --text: #ffffff;
+  --muted: #b4b4b4;
+  --faint: #949494;
+
+  /* Rewritten from the live palette by main.ts. The fallback is a neutral,
+     never a brand colour, so an empty app shows no invented hue. */
+  --accent: #8a8a8a;
+
+  --radius-card: 20px;
+  --radius-control: 999px;
+  --sidebar-width: 232px;
+  --gap: 14px;
+  --pad: 22px;
+  --control-height: 36px;
+
+  --fs-title: 20px;
+  --fs-section: 16px;
+  --fs-body: 14px;
+  --fs-small: 12px;
+
+  /* The built-in easings are too weak to read as intentional. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --fast: 140ms;
+  --med: 200ms;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+/*
+ * `hidden` means hidden.
+ *
+ * The attribute's own rule is `display: none` at the weakest weight there is,
+ * so any component that sets a display of its own silently beats it — and
+ * most of them do. That had the empty tempo pill sitting in the header as a
+ * grey blob whenever there was no tempo to show, and every new component
+ * needed its own `[hidden]` line to be remembered. One rule, once.
+ */
+[hidden] { display: none !important; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: "Roboto Flex", system-ui, -apple-system, sans-serif;
+  font-variation-settings: "opsz" 14;
+  font-size: var(--fs-body);
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+h1, h2, p { margin: 0; }
+
+.num, .tabular { font-variant-numeric: tabular-nums; }
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.app {
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: 44px 1fr;
+}
+
+/* ---------------------------------------------------------------- top bar */
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 12px 0 14px;
+  min-width: 0;
+}
+
+.bar-left, .bar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.bar-right { gap: 8px; }
+
+/* The mark: three stacked bars, the composition reduced to its idea. It takes
+   the live accent, so the product's mark is coloured by the current track.
+   One flat bar plus two shadows — no gradient involved. */
+.mark {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.mark::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: var(--accent);
+  box-shadow: 0 5px 0 #5e5e5e, 0 10px 0 #2e2e2e; /* taste-skill-ignore: draws the other two bars, not a shadow */
+  transition: background var(--med) linear;
+}
+
+.wordmark {
+  font-size: var(--fs-section);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  flex: none;
+}
+
+.bar-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--border);
+  flex: none;
+}
+
+.track {
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.reading {
+  color: var(--faint);
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pill {
+  flex: none;
+  height: 20px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-control);
+  background: #222222;
+  color: var(--text);
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------- transport */
+
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  justify-self: center;
+}
+
+.icon-btn {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background var(--fast) ease, color var(--fast) ease, transform var(--fast) var(--ease-out);
+}
+
+.icon-btn svg { width: 16px; height: 16px; fill: currentColor; }
+.icon-btn:active { transform: scale(0.94); }
+.icon-btn[aria-pressed="true"] { color: var(--text); }
+.icon-btn[aria-pressed="false"] { color: var(--faint); }
+
+@media (hover: hover) and (pointer: fine) {
+  .icon-btn:hover { background: #1c1c1c; color: var(--text); }
+}
+
+.clock {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: var(--fs-small);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- buttons */
+
+.btn {
+  height: var(--control-height);
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: #1c1c1c;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-body);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--fast) ease, transform var(--fast) var(--ease-out);
+}
+
+.btn:active { transform: scale(0.97); }
+.btn[aria-pressed="true"] { background: var(--raised); }
+
+.btn-primary {
+  background: var(--text);
+  color: #000000;
+  font-weight: 500;
+}
+
+.btn-wide { width: 100%; }
+
+.btn:disabled {
+  color: var(--faint);
+  cursor: not-allowed;
+  transform: none;
+}
+
+.link {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--text);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { background: var(--raised); }
+  .btn-primary:hover { background: #e6e6e6; }
+}
+
+.select {
+  height: var(--control-height);
+  padding: 0 12px;
+  border: 1px solid var(--control);
+  border-radius: var(--radius-control);
+  background: var(--ground);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-body);
+  cursor: pointer;
+}
+
+.field-inline { display: flex; }
+
+/* ---------------------------------------------------------------- stage */
+
+.stage {
+  display: grid;
+  grid-template-columns: 1fr var(--sidebar-width);
+  gap: 12px;
+  padding: 0 8px 8px;
+  min-height: 0;
+}
+
+.viewport {
+  display: grid;
+  grid-template-rows: 1fr 104px;
+  gap: 12px;
+  min-height: 0;
+  min-width: 0;
+}
+
+.panel {
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  min-height: 0;
+}
+
+.canvas-panel {
+  position: relative;
+  overflow: hidden;
+  background: #060606;
+}
+
+.canvas-host {
+  position: absolute;
+  inset: 0;
+}
+
+.canvas-host canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+/* The text bands. Flat blocks flush to a column's edge, the colour field
+   running out from under them — type as one of the bands, not a caption. */
+
+.label-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.label-block p { margin: 0; }
+
+.label-block {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  /* The block is the cell, not a caption on it. The width axis is set per
+     block in label-layout.ts: the size comes from the cell's height and the
+     words are then stretched or condensed to meet its edges. */
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  will-change: transform;
+}
+
+/* Paused, on the canvas.
+   The transport's own button swaps to a play glyph, but it is 16px of chrome
+   at the bottom of the screen — easy to miss when the picture has stopped and
+   you are looking at the picture. This is the thing you actually reach for. */
+
+.resume {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.55);
+  color: var(--text);
+  cursor: pointer;
+  transition: background var(--fast) ease, transform var(--fast) var(--ease-out);
+}
+
+.resume svg { width: 26px; height: 26px; fill: currentColor; margin-left: 3px; }
+.resume:active { transform: scale(0.95); }
+
+@media (hover: hover) and (pointer: fine) {
+  .resume:hover { background: rgb(0 0 0 / 0.72); }
+}
+
+/* ---------------------------------------------------------------- empty */
+
+.empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  /* A scrim, not a lid. The instrument idles behind the invitation, so you can
+     see what it does — and set a look up — before committing a track to it.
+     exception to the no-gradients rule. */
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.62), rgb(0 0 0 / 0.8)); /* taste-skill-ignore */
+}
+
+.empty[hidden] { display: none; }
+
+.empty-title {
+  font-size: var(--fs-title);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.empty-note {
+  color: var(--faint);
+  font-size: var(--fs-small);
+  max-width: 44ch;
+}
+
+.empty .btn { margin-top: 6px; }
+
+@media (max-width: 860px) {
+  .empty-title { font-size: var(--fs-section); }
+  .empty { padding: 18px; gap: 8px; }
+}
+
+.canvas-panel.dropping { outline: 2px solid var(--text); outline-offset: -2px; }
+
+.analysing {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  color: var(--muted);
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------- take */
+
+.take {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 8px;
+  padding: 10px var(--pad) var(--pad);
+  min-height: 0;
+}
+
+/* Three columns, so the transport sits centred over the strip it drives —
+   the arrangement every editor uses, because the controls belong with the
+   timeline rather than up in the chrome. The outer two balance it. */
+.take-head {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  min-height: 32px;
+}
+
+.take-title {
+  font-size: var(--fs-small);
+  font-weight: 400;
+  color: var(--faint);
+}
+
+.take-note {
+  color: var(--faint);
+  font-size: var(--fs-small);
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.take-strip {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #0b0b0b;
+  cursor: pointer;
+  min-height: 0;
+}
+
+.take-strip canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--text);
+  pointer-events: none;
+}
+
+.playhead::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -3px;
+  width: 7px;
+  height: 3px;
+  background: var(--text);
+}
+
+/* ---------------------------------------------------------------- rail */
+
+.rail {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: 0;
+}
+
+.rail-scroll {
+  overflow-y: auto;
+  padding: 2px 16px 16px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--raised) transparent;
+}
+
+.rail-foot {
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--rule);
+}
+
+.group + .group { margin-top: 18px; }
+
+/* Sticky, because the rail is long enough to scroll past its own headings
+   and you need to know which group you are in while you are turning a knob. */
+.group-label {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  color: var(--faint);
+  font-size: 13px;
+  padding: 6px 0 8px;
+  margin: 0;
+  background: var(--surface);
+}
+
+.control { padding: 4px 0 8px; }
+
+/* Out of play: still legible, plainly not live, and saying why. Hiding it
+   would mean you never learn the control is there. */
+.control.out .control-label { color: var(--faint); }
+.control.out .control-value { color: var(--faint); font-style: normal; }
+.control.out input[type="range"] { opacity: 0.35; cursor: not-allowed; }
+.control.out .segment { opacity: 0.45; }
+.control.out .segment button { cursor: not-allowed; }
+
+.control-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+/* The rail's labels and values are its content, not sublines: they read at
+   13px. 11-12px is for the take's note and the status line. */
+.control-label { color: var(--muted); font-size: 13px; }
+
+.control-value {
+  color: var(--text);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Native range input: the platform already handles keyboard, touch, pointer
+   capture and a11y. A custom slider would be more code and less correct. */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  background: none;
+  cursor: ew-resize;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 2px;
+  background: var(--control);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 2px;
+  border-radius: 2px;
+  background: var(--control);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--text);
+  transition: transform var(--fast) var(--ease-out);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text);
+}
+
+input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.25); }
+
+/* A segmented control, as wide as its options. */
+.segment {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-control);
+  background: #1c1c1c;
+}
+
+.segment button {
+  flex: 1;
+  height: 28px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--faint);
+  font: inherit;
+  font-size: var(--fs-small);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--fast) ease, background var(--fast) ease;
+}
+
+.segment button[aria-pressed="true"] {
+  background: var(--raised);
+  color: var(--text);
+}
+
+/* ---------------------------------------------------------------- status */
+
+.status {
+  position: fixed;
+  /* Over the artwork, not over the controls: at the bottom it sat across the
+     take strip, and at the bottom right it covered a button. */
+  left: 50%;
+  top: 58px;
+  transform: translateX(-50%) translateY(-8px);
+  padding: 10px 16px;
+  border-radius: var(--radius-control);
+  background: var(--raised);
+  color: var(--text);
+  font-size: var(--fs-body);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--med) var(--ease-out), transform var(--med) var(--ease-out);
+}
+
+.status.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Full screen: the canvas alone. */
+
+body.bare .bar,
+body.bare .take,
+body.bare .rail { display: none; }
+
+body.bare .stage { grid-template-columns: 1fr; padding: 0; }
+body.bare .viewport { grid-template-rows: 1fr; }
+body.bare .app { grid-template-rows: 1fr; }
+body.bare .panel { border-radius: 0; }
+
+/* ---------------------------------------------------------------- phone */
+
+@media (max-width: 860px) {
+  .app { grid-template-rows: 52px 1fr; }
+
+  .bar { padding: 0 10px; gap: 8px; }
+
+  /* Only the title and the one primary survive the fold. The size select, the
+     reading, the tempo pill and the secondary actions all go: four controls
+     fighting over 375px is how a top bar stops being usable. */
+  .bar-divider,
+  .track,
+  .pill,
+  .take-title,
+  .take-note,
+  .field-inline,
+  #btn-mic,
+  #btn-midi,
+  #btn-loop,
+  #btn-full { display: none; }
+
+  .take-head { grid-template-columns: 1fr; }
+
+  .wordmark { font-size: var(--fs-body); }
+  .bar .btn { padding: 0 12px; }
+
+  .stage {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto;
+  }
+
+  .viewport { grid-template-rows: 1fr 84px; }
+
+  .take { padding: 10px 14px 14px; gap: 8px; }
+  .take-note { display: none; }
+  .take-strip { min-height: 34px; }
+
+  /* The rail becomes a sheet along the bottom: the canvas keeps the screen. */
+  .rail {
+    grid-template-rows: auto;
+    max-height: 40dvh;
+  }
+
+  .rail-scroll { padding: 14px; }
+  .rail-foot { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+  }
+}
