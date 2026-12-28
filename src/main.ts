@@ -723,7 +723,11 @@ panel.addEventListener("drop", (e) => {
  */
 async function loadFromQuery() {
   const raw = new URLSearchParams(location.search).get("track");
-  if (!raw) return;
+  if (raw) await loadTrackURL(raw);
+}
+
+/** Fetch a track this site serves and play it. Same-origin only. */
+async function loadTrackURL(raw: string) {
   try {
     const url = new URL(raw, location.href);
     if (url.origin !== location.origin) {
@@ -832,6 +836,14 @@ document.addEventListener("fullscreenchange", () => {
  * a long session, or someone standing away from the machine.
  */
 document.addEventListener("keydown", (e) => {
+  // While the intro is up the app is inert, so its shortcuts are not the
+  // user's to press. Escape still closes it, but only once it is an about —
+  // on a first visit there is nothing behind it to go back to.
+  if (introOpen()) {
+    if (e.key === "Escape" && !$("intro-close").hidden) hideIntro();
+    return;
+  }
+
   // Never steal a key from a control the user is actually using.
   const el = e.target as HTMLElement | null;
   if (el && (el.tagName === "INPUT" || el.tagName === "SELECT" || el.isContentEditable)) return;
@@ -932,6 +944,97 @@ function status(text: string) {
   clearTimeout(statusTimer);
   statusTimer = window.setTimeout(() => el.classList.remove("show"), 2600);
 }
+
+// ----------------------------------------------------------------- intro
+
+/**
+ * The landing and the about page are the same surface.
+ *
+ * It opens over the running app rather than in front of it, so the hero's
+ * backdrop is the real visual drifting. First visit gets it unasked; after
+ * that it is reached from the bar, because a tool should not explain itself
+ * to the same person twice.
+ */
+const intro = $("intro");
+const appEl = document.querySelector(".app") as HTMLElement;
+const SEEN = "grades:seen";
+
+const introOpen = () => !intro.hidden;
+
+/**
+ * The look the hero drifts on, and the user's own look kept safe under it.
+ *
+ * The idle drift opens quiet, which is right for a tool someone is setting up
+ * and wrong for the one frame that has to argue the thing is worth a track.
+ * So the landing borrows the canvas and turns it up. Only on the first visit,
+ * with nothing loaded — reopening the about must not rewrite the composition
+ * someone is in the middle of.
+ */
+let introSnapshot: string | null = null;
+
+function lendCanvasToHero() {
+  introSnapshot = JSON.stringify(params);
+  params.repeat = 10;
+  params.palette.chroma = 0.3;
+  params.palette.spread = 330;
+  params.palette.contrast = 0.84;
+  params.palette.drift = 40;
+  params.palette.stops = 7;
+  rail.refresh();
+  visual.repaint();
+}
+
+function giveCanvasBack() {
+  if (!introSnapshot) return;
+  Object.assign(params, JSON.parse(introSnapshot) as typeof params);
+  introSnapshot = null;
+  rail.refresh();
+  visual.repaint();
+}
+
+function showIntro(asAbout: boolean) {
+  intro.hidden = false;
+  $("intro-close").hidden = !asAbout;
+  // Everything but the canvas goes, so the hero's backdrop is the visual
+  // alone and not a ghost of the controls showing through the scrim.
+  document.body.classList.add("intro-up");
+  if (!asAbout && !engine.source) lendCanvasToHero();
+  // Nothing behind it should be reachable by tab or by pointer while it is up.
+  appEl.setAttribute("inert", "");
+  window.scrollTo(0, 0);
+}
+
+function hideIntro() {
+  if (intro.hidden) return;
+  giveCanvasBack();
+  intro.hidden = true;
+  document.body.classList.remove("intro-up");
+  appEl.removeAttribute("inert");
+  // Remembered per browser, not per look: a link to a composition should open
+  // on the composition.
+  try {
+    localStorage.setItem(SEEN, "1");
+  } catch {
+    // Private browsing refuses storage. The intro showing twice is not a fault.
+  }
+}
+
+for (const id of ["intro-demo", "intro-demo-2"]) {
+  $(id).addEventListener("click", () => {
+    hideIntro();
+    void loadTrackURL("demo.mp3");
+  });
+}
+
+for (const id of ["intro-open", "intro-open-2"]) {
+  $(id).addEventListener("click", () => {
+    hideIntro();
+    $("file").click();
+  });
+}
+
+$("btn-about").addEventListener("click", () => showIntro(true));
+$("intro-close").addEventListener("click", hideIntro);
 
 // ----------------------------------------------------------------- share
 
@@ -1083,4 +1186,17 @@ drawTake();
 rail.refresh();
 setPoster(false);
 if (openedFromLink) status("Opened a shared look");
+
+{
+  let seen = false;
+  try {
+    seen = localStorage.getItem(SEEN) === "1";
+  } catch {
+    // No storage, so every visit is a first visit. Still better than nothing.
+  }
+  const hasTrack = new URLSearchParams(location.search).has("track");
+  if (seen || hasTrack) hideIntro();
+  else showIntro(false);
+}
+
 void loadFromQuery();

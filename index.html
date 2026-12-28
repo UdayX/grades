@@ -4,14 +4,26 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>grades</title>
-    <meta name="description" content="Music, seen as a linear gradient. Drop a track and modulate it like a synth." />
+    <meta name="description" content="Music as a gradient. Drop in a track and the whole piece lays itself out as hard-edged fields of colour, cut where the music changes. Runs in the browser; nothing is uploaded." />
+    <link rel="canonical" href="https://udayx.github.io/grades/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://udayx.github.io/grades/" />
+    <meta property="og:title" content="grades — music as a gradient" />
+    <meta property="og:description" content="Drop in a track and the whole piece lays itself out as hard-edged fields of colour, cut where the music changes. Runs in the browser; nothing is uploaded." />
+    <meta property="og:image" content="https://udayx.github.io/grades/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Blocks of violet, cyan, green and ochre with type reading A MAJOR and BARS 20 to 22 set into them." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#000000" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&display=swap"
       rel="stylesheet"
     />
-    <link rel="icon" href="data:," />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23120d2e'/%3E%3Crect y='3' width='16' height='5' fill='%2300c4c7'/%3E%3Crect y='8' width='16' height='4' fill='%23f0a21a'/%3E%3Crect y='12' width='16' height='4' fill='%23d8402f'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>
@@ -19,7 +31,7 @@
       <header class="bar">
         <div class="bar-left">
           <span class="mark" aria-hidden="true"></span>
-          <h1 class="wordmark">grades</h1>
+          <p class="wordmark">grades</p>
           <span class="bar-divider" aria-hidden="true"></span>
           <p class="track" id="track-name">No track</p>
           <span class="pill" id="tempo-pill" hidden></span>
@@ -45,6 +57,10 @@
           <button class="icon-btn" id="btn-poster" type="button" aria-pressed="false" title="The whole piece as one frame (P)">
             <span class="sr-only">Show the whole piece as one frame</span>
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h5v7H2zM8 2h6v4H8zM8 7h6v7H8zM2 10h5v4H2z"/></svg>
+          </button>
+          <button class="icon-btn" id="btn-about" type="button" title="What this is">
+            <span class="sr-only">What this is</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.2a6.8 6.8 0 100 13.6A6.8 6.8 0 008 1.2zm0 1.6a5.2 5.2 0 110 10.4 5.2 5.2 0 010-10.4z"/><path d="M7.2 6.8h1.6V12H7.2zM8 4a1 1 0 110 2 1 1 0 010-2z"/></svg>
           </button>
           <button class="icon-btn" id="btn-share" type="button" title="Copy a link to this look">
             <span class="sr-only">Copy a link to this look</span>
@@ -129,6 +145,145 @@
           </div>
         </aside>
       </main>
+    </div>
+
+    <!-- The landing, and the about page: one surface, two ways in. It opens
+         over the app, so the hero's backdrop is the real thing drifting, not a
+         picture of it. -->
+    <div class="intro" id="intro" aria-labelledby="intro-title" hidden>
+      <div class="intro-scroll" id="intro-scroll">
+        <section class="intro-hero">
+          <div class="intro-field">
+          <h1 class="intro-title" id="intro-title">Music as a gradient.</h1>
+          <p class="intro-lede">
+            Drop in a track and the whole piece lays itself out as a linear
+            gradient: hard-edged fields of colour — cut where the music changes, sized by how long
+            each stretch lasts, coloured by how it actually sounds. Then play
+            with it like a synth.
+          </p>
+          <div class="intro-cta">
+            <button class="btn btn-primary btn-lg" id="intro-demo" type="button">Play the demo</button>
+            <button class="btn btn-lg" id="intro-open" type="button">Use your own track</button>
+          </div>
+          <p class="intro-note">
+            Nothing is uploaded. Your file is decoded in this browser and never leaves it.
+          </p>
+          <a class="intro-more" href="#intro-what">How it reads a track</a>
+          </div>
+        </section>
+
+        <section class="intro-section" id="intro-what">
+          <h3 class="intro-h">Everything on screen was read off the audio</h3>
+          <p>
+            The cuts are where the track changes. The colours come from its
+            brightness, warmth and noisiness. The words are the key the
+            detector actually found and the bars those blocks cover. No part of
+            it is a random seed dressed up as a design.
+          </p>
+          <p>
+            Two rules shaped the rest. It must not go grey in the middle, so
+            every colour decision happens in Oklch — perceptual lightness, real
+            chroma, shortest-path hue — rather than sliding a blue through mud
+            on its way to orange. And the music decides, not a hash: how many
+            cells there are, where they divide, how big each one is and which
+            way it leans all come from the track. One dial moves the threshold
+            a change has to clear to become a cut. It decides nothing on its own.
+          </p>
+        </section>
+
+        <section class="intro-section">
+          <h3 class="intro-h">Four things it draws</h3>
+
+          <figure class="intro-fig">
+            <img src="shots/score.jpg" width="1200" height="675" loading="lazy"
+                 alt="Blocks of deep violet, cyan, green and ochre, with type reading A MAJOR and BARS 20 to 22 set into the composition." />
+            <figcaption>
+              <b>Score</b> — the whole piece at once. Every section gets a band
+              as wide as its share of the running time. The section playing now
+              draws from the live audio and moves; the rest sit at their average.
+            </figcaption>
+          </figure>
+
+          <figure class="intro-fig">
+            <img src="shots/scatter.jpg" width="1200" height="675" loading="lazy"
+                 alt="Slender gradient strips fanned across a pale ground at varying angles." />
+            <figcaption>
+              <b>Scatter</b> — the same musical units as separate turned strips
+              on open ground. Length comes from a cell's rank by loudness and
+              transients, thickness from its level, lean from how noisy it is.
+            </figcaption>
+          </figure>
+
+          <figure class="intro-fig">
+            <img src="shots/scroll.jpg" width="1200" height="675" loading="lazy"
+                 alt="Columns of saturated colour sliding past, with timecodes set in white blocks." />
+            <figcaption>
+              <b>Scroll</b> — an endless partition, one column per clock cycle,
+              sliding past. For long listening and for projection, because it
+              never resolves into a picture you have already seen.
+            </figcaption>
+          </figure>
+
+          <figure class="intro-fig">
+            <img src="shots/take.jpg" width="1200" height="675" loading="lazy"
+                 alt="The whole track as vertical bands running orange through purple to green, with a fine horizontal striation." />
+            <figcaption>
+              <b>The take</b> — one frame for the whole track. Position along
+              the axis is time: left edge the first bar, right edge the last.
+              The fine striation running through it is the track's own rhythm.
+            </figcaption>
+          </figure>
+        </section>
+
+        <section class="intro-section">
+          <h3 class="intro-h">Then modulate it</h3>
+          <figure class="intro-fig">
+            <img src="shots/interface.jpg" width="1200" height="750" loading="lazy"
+                 alt="The full interface: the canvas on the left, the whole-track strip beneath it, and a rail of labelled controls on the right." />
+            <figcaption>
+              Five groups of controls, in the order you actually work: how the
+              frame divides, the colour, how colour moves inside it, what the
+              motion is locked to, and the finish. A control that does nothing
+              in the current layout stays visible but goes out of play, with the
+              reason where its value would be.
+            </figcaption>
+          </figure>
+          <p>
+            Export at screen, wallpaper, phone, square, ultrawide or A3 at
+            300dpi — it re-renders at that resolution rather than scaling the
+            canvas up. The link button copies the look you are on, so a
+            composition travels as a URL.
+          </p>
+        </section>
+
+        <section class="intro-section">
+          <h3 class="intro-h">It takes live audio too</h3>
+          <p>
+            Point a phone at a room, or send a DJ set through a loopback device
+            and pick it as the input. The last couple of minutes are treated as
+            the track, so the sections, the type and the poster all work live
+            through the same code. Traktor, rekordbox and Ableton can drive the
+            beat grid directly over MIDI clock, which stays exact through a
+            breakdown with no drums in it.
+          </p>
+        </section>
+
+        <footer class="intro-foot">
+          <div class="intro-cta">
+            <button class="btn btn-primary btn-lg" id="intro-demo-2" type="button">Play the demo</button>
+            <button class="btn btn-lg" id="intro-open-2" type="button">Use your own track</button>
+          </div>
+          <p class="intro-note">
+            Free and open source under the GPL-3.0 ·
+            <a href="https://github.com/UdayX/grades">source on GitHub</a>
+          </p>
+        </footer>
+      </div>
+
+      <button class="intro-close" id="intro-close" type="button" hidden>
+        <span class="sr-only">Close</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.1 3l4 4 4-4 1.1 1.1-4 4 4 4-1.1 1.1-4-4-4 4L3 12.1l4-4-4-4z"/></svg>
+      </button>
     </div>
 
     <input type="file" id="file" accept="audio/*" hidden />

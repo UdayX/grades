@@ -737,6 +737,11 @@ body.bare .panel { border-radius: 0; }
   input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; }
 }
 
+/* On a phone the two fields stack rather than shrink: the visual takes the
+   top of the screen as a band, the type takes the rest, and the edge between
+   them is still hard. */
+
+
 /* On a narrow phone the top bar has to hold four 44px targets and the one
    primary action. The mark alone carries the name there — but the heading
    stays in the accessibility tree, because the page still has a title. */
@@ -751,9 +756,225 @@ body.bare .panel { border-radius: 0; }
   }
 }
 
+html:has(.intro-up) { scroll-behavior: smooth; }
+
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
   *, *::before, *::after {
     transition-duration: 1ms !important;
     animation-duration: 1ms !important;
   }
+}
+
+/* ------------------------------------------------------------------- intro
+
+   The landing and the about page are one surface. It opens over the app, so
+   the hero's backdrop is the real thing drifting rather than a picture of it —
+   which also means the text sits on colour nobody can predict. The scrim is
+   opaque enough to hold contrast against a white frame, not only a dark one. */
+
+/* The landing scrolls as the document, not inside a box. An overlay with its
+   own scrollbar makes the page one screen tall to everything outside it —
+   anchors, the browser's own find, a screenshot, a crawler — and the sections
+   below the hero may as well not exist. The app is pinned behind it instead,
+   which also means the hero's open field keeps showing the live visual while
+   the solid sections travel up over it. */
+.intro {
+  position: relative;
+  z-index: 40;
+}
+
+.intro-up .app {
+  position: fixed;
+  inset: 0;
+}
+
+/* While the intro is up the canvas is not a panel in an app, it is one of the
+   page's two fields: it takes the whole screen, loses the card's corners and
+   gutters, and meets the type's field on a straight edge. The chrome leaves
+   the layout rather than hiding inside it, or the visual would still be
+   sized for a rail that is not there. */
+.intro-up .bar,
+.intro-up .rail,
+.intro-up .take { display: none; }
+
+.intro-up .app { grid-template-rows: 1fr; }
+.intro-up .stage { grid-template-columns: 1fr; gap: 0; padding: 0; }
+.intro-up .viewport { grid-template-rows: 1fr; gap: 0; }
+.intro-up .canvas-panel { border-radius: 0; }
+.intro-up .empty,
+.intro-up .label-layer { visibility: hidden; }
+
+/* The page is composed the way the app composes: hard-edged fields of flat
+   colour, meeting on a straight edge, nothing fading into anything. The type
+   sits in a field of ground; beside it the real visual runs uncovered. No
+   scrim is needed, because no text is ever over the canvas — which is also
+   what keeps it readable whatever colour the music turns. */
+.intro-hero {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+}
+
+.intro-field {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  padding: 7vh clamp(22px, 5vw, 76px) 7vh clamp(22px, 7vw, 96px);
+  background: var(--ground);
+}
+
+.intro-title {
+  max-width: 16ch;
+  font-size: clamp(34px, 7.2vw, 86px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  font-variation-settings: "opsz" 96;
+}
+
+.intro-lede {
+  max-width: 54ch;
+  font-size: clamp(15px, 1.9vw, 21px);
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.intro-cta { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.btn-lg {
+  height: 48px;
+  padding: 0 22px;
+  font-size: var(--fs-section);
+}
+
+.intro-note { font-size: var(--fs-small); color: var(--faint); }
+.intro-note a { color: var(--muted); }
+
+.intro-more {
+  margin-top: 8px;
+  width: max-content;
+  font-size: var(--fs-small);
+  color: var(--faint);
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 3px;
+}
+
+.intro-more::after { content: " ↓"; }
+.intro-more:hover { color: var(--text); border-bottom-color: var(--control); }
+
+/* Below the fold the canvas is no longer the point, so the ground is solid
+   and the measure comes in to something a person can actually read. */
+.intro-section,
+.intro-foot {
+  background: var(--ground);
+  padding: clamp(40px, 7vw, 88px) clamp(22px, 7vw, 96px);
+  border-top: 1px solid var(--border);
+}
+
+.intro-section > p {
+  max-width: 62ch;
+  margin-top: 14px;
+  font-size: clamp(14px, 1.5vw, 17px);
+  line-height: 1.62;
+  color: var(--muted);
+}
+
+.intro-h {
+  max-width: 24ch;
+  font-size: clamp(22px, 3.2vw, 34px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.intro-fig { margin-top: 30px; max-width: 1000px; }
+
+/* Wide enough for two columns, the heading takes the left and the prose the
+   right, so no section sits in half the screen with the other half empty.
+   Pictures span both, because one large picture beats two columns of small
+   ones. */
+@media (min-width: 900px) {
+  .intro-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+    column-gap: clamp(28px, 5vw, 80px);
+    align-items: start;
+  }
+
+  .intro-h { grid-column: 1; }
+  .intro-section > p { grid-column: 2; margin-top: 0; }
+  .intro-section > p ~ p { margin-top: 18px; }
+  .intro-fig { grid-column: 1 / -1; max-width: none; }
+  .intro-fig figcaption { max-width: 62ch; }
+}
+
+.intro-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.intro-fig figcaption {
+  max-width: 62ch;
+  margin-top: 12px;
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.intro-fig figcaption b { color: var(--text); font-weight: 600; }
+
+.intro-foot { display: flex; flex-direction: column; gap: 16px; }
+
+/* Only there when the page is being read as an about, after the app is up. */
+.intro-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--raised);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.intro-close svg { width: 16px; height: 16px; fill: currentColor; }
+.intro-close:hover { background: var(--control); }
+
+
+
+@media (max-width: 760px) {
+  /* The band is a fixed share of the screen; the field takes whatever its
+     own content needs under it. Pinning the field to one screen row pushed
+     the headline off the top and let the canvas show through behind the
+     words — the first screen has to answer the first question. */
+  .intro-hero {
+    grid-template-columns: 1fr;
+    /* Any slack on a tall phone goes to the band, not to a dead strip under
+       the text: the colour grows, the words stay put at the bottom. */
+    grid-template-rows: minmax(24dvh, 1fr) auto;
+  }
+
+  /* The band is an empty grid row, so the field has to be told to sit under
+     it: a lone grid child otherwise auto-places into the first row and the
+     headline goes off the top of the screen. */
+  .intro-field {
+    grid-row: 2;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 26px clamp(20px, 6vw, 40px) 36px;
+  }
+
+  .intro-title { max-width: none; }
+  .intro-lede { font-size: 15px; line-height: 1.45; }
 }

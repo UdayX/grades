@@ -1,6 +1,8 @@
 # grades
 
-**Music, seen as a linear gradient.** Drop in a track and the whole piece lays
+### [udayx.github.io/grades](https://udayx.github.io/grades/)
+
+**Music as a gradient.** Drop in a track and the whole piece lays
 itself out as hard-edged fields of colour — cut where the music changes, sized
 by how long each stretch lasts, coloured by how it actually sounds. Then play
 with it like a synth.
@@ -94,8 +96,11 @@ track's own rhythm. It is the summary of the piece as a single image.
 
 ## Run it
 
-Needs [Node](https://nodejs.org) 22.6 or newer (the test runner uses native
-TypeScript stripping).
+It is live at **[udayx.github.io/grades](https://udayx.github.io/grades/)** —
+press *Play the demo* and it runs in the browser, with nothing to install.
+
+To run it yourself you need [Node](https://nodejs.org) 22.6 or newer (the test
+runner uses native TypeScript stripping).
 
 ```bash
 git clone https://github.com/UdayX/grades.git
