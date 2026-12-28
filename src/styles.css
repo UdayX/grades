@@ -756,11 +756,7 @@ body.bare .panel { border-radius: 0; }
   }
 }
 
-html:has(.intro-up) { scroll-behavior: smooth; }
-
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-
   *, *::before, *::after {
     transition-duration: 1ms !important;
     animation-duration: 1ms !important;
