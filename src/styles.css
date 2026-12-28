@@ -678,7 +678,6 @@ body.bare .panel { border-radius: 0; }
   .take-title,
   .take-note,
   .field-inline,
-  #btn-mic,
   #btn-midi,
   #btn-loop,
   #btn-full { display: none; }
@@ -701,12 +700,55 @@ body.bare .panel { border-radius: 0; }
 
   /* The rail becomes a sheet along the bottom: the canvas keeps the screen. */
   .rail {
-    grid-template-rows: auto;
-    max-height: 40dvh;
+    grid-template-rows: 1fr auto;
+    max-height: 44dvh;
   }
 
   .rail-scroll { padding: 14px; }
-  .rail-foot { display: none; }
+
+  /* "New cut" is the one control that makes the thing worth touching, and it
+     is a thumb's reach from the bottom of a phone. It pins to the foot of the
+     sheet rather than scrolling away under twenty sliders. */
+  .rail-foot { padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); }
+}
+
+/* ------------------------------------------------------------ touch targets
+
+   Keyed to the pointer, not the width: a narrow window on a laptop still has a
+   mouse, and a large tablet still has a thumb. Every size above is tuned for a
+   cursor, which on a finger means a control you hit two times in three. 44px
+   is the floor. The slider's track stays a hairline — it is the reach that
+   grows, not the line. */
+
+@media (pointer: coarse) {
+  .icon-btn { flex: 0 0 44px; width: 44px; height: 44px; }
+  .btn { height: 44px; }
+  .segment button { height: 44px; }
+  .take-strip { min-height: 44px; }
+
+  input[type="range"] { height: 44px; }
+
+  input[type="range"]::-webkit-slider-thumb {
+    width: 22px;
+    height: 22px;
+    margin-top: -10px;
+  }
+
+  input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; }
+}
+
+/* On a narrow phone the top bar has to hold four 44px targets and the one
+   primary action. The mark alone carries the name there — but the heading
+   stays in the accessibility tree, because the page still has a title. */
+@media (max-width: 560px) {
+  .wordmark {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
