@@ -108,6 +108,26 @@ for (let bar = 17; bar <= 40; bar++) {
   }
 }
 
+// bass: chord roots F2, Db2, Ab2, Eb2, mono; bars 1-40 only
+const bass = bus();
+const ROOTS = [41, 37, 44, 39];
+function bassNote(bar, beat, len, gain, midi, ducked, release) {
+  const lp = biquad('lp', 600);
+  voice(bass, at(bar, beat), len, gain, 0, (t) => {
+    const s = Math.sin(2 * Math.PI * hz(midi) * t);
+    const v = lp(0.8 * s + 0.2 * (2 / Math.PI) * Math.asin(s));
+    // -6 dB for 80 ms under the kick, then 20 ms back up
+    return ducked ? v * Math.min(1, 0.5 + 0.5 * Math.max(0, t - 0.08) / 0.02) : v;
+  }, 0.005, release);
+}
+for (let bar = 1; bar <= 15; bar += 2) bassNote(bar, 0, 2 * BAR, 0.14, ROOTS[((bar - 1) / 2) % 4], false, 0.02);
+for (let bar = 17; bar <= 40; bar++) {
+  const root = ROOTS[Math.floor((bar - 1) / 2) % 4];
+  for (let e = 0; e < 8; e++) {
+    bassNote(bar, e / 2, BEAT / 2, 0.17, e === 7 && bar % 4 === 0 ? root + 12 : root, e % 2 === 0, 0.01);
+  }
+}
+
 // drums and arp stop dead on bar 41: nothing is scheduled past it (last tails are cut with the 5 ms release)
 const mix = bus();
 for (let ch = 0; ch < 2; ch++) {
@@ -120,7 +140,7 @@ for (let ch = 0; ch < 2; ch++) {
     const fade = t < FADE_START ? 1 : ((DUR - t) / (DUR - FADE_START)) ** 2;
     const edge = Math.min(1, t / 0.005, (N - 1 - i) / SR / 0.005);
     const drum = t < C_START ? drums[ch][i] * Math.min(1, (C_START - t) / 0.005) : 0;
-    mix[ch][i] = (lp2(lp1(pad[ch][i])) * fade + arp[ch][i] + drum) * edge;
+    mix[ch][i] = (lp2(lp1(pad[ch][i])) * fade + arp[ch][i] + bass[ch][i] + drum) * edge;
   }
 }
 

@@ -12,6 +12,7 @@ import { momentToFrame } from "./render/journey.ts";
 import { MAX_BANDS, type ScoreSection } from "./render/composition.ts";
 import { oklchToRgb } from "./render/color.ts";
 import { defaultParams, SIZES, type Clock, type Layout, type Screen } from "./state.ts";
+import { decode, encode, link } from "./share.ts";
 import { buildRail, type Group } from "./ui/controls.ts";
 import { layoutLabels, timecode, type Meta } from "./render/labels.ts";
 import { LabelLayer } from "./ui/label-layer.ts";
@@ -20,6 +21,9 @@ import { placeBlocks, drawBlocks, forgetMeasurements } from "./render/label-layo
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 const params = defaultParams();
+
+/** A `#p=` link arrived with a look in it. Read before anything is built. */
+const openedFromLink = decode(location.hash, params);
 params.reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const engine = new AudioEngine();
@@ -394,6 +398,7 @@ const groups: Group[] = [
 ];
 
 const rail = buildRail($("rail-scroll"), groups, () => {
+  syncHash();
   // Columns hold the palette they entered with, so a knob would otherwise take
   // a whole screen-width to show its effect. Let them all take the new one.
   visual.repaint();
@@ -911,6 +916,7 @@ $("btn-export").addEventListener("click", async () => {
 
 $("btn-reseed").addEventListener("click", () => {
   params.seed = Math.floor(Math.random() * 1e9);
+  syncHash();
   visual.repaint();
   if (journey && analysis) rebuildJourney();
   status("New cut");
@@ -926,6 +932,35 @@ function status(text: string) {
   clearTimeout(statusTimer);
   statusTimer = window.setTimeout(() => el.classList.remove("show"), 2600);
 }
+
+// ----------------------------------------------------------------- share
+
+/**
+ * Keep the address bar showing the look on screen.
+ *
+ * `replaceState`, not a navigation: dragging a slider would otherwise bury the
+ * back button under a hundred history entries. Debounced for the same reason a
+ * drag is one edit and not sixty.
+ */
+let hashTimer = 0;
+function syncHash() {
+  clearTimeout(hashTimer);
+  hashTimer = window.setTimeout(() => {
+    history.replaceState(null, "", encode(params) || location.pathname + location.search);
+  }, 400);
+}
+
+$("btn-share").addEventListener("click", async () => {
+  const url = link(params);
+  try {
+    await navigator.clipboard.writeText(url);
+    status("Link copied — it opens on this look");
+  } catch {
+    // Clipboard access can be refused, and over plain http there is none.
+    history.replaceState(null, "", encode(params) || location.pathname + location.search);
+    status("Copy the address bar — it holds this look");
+  }
+});
 
 // ---------------------------------------------------------------- loop
 
@@ -1047,4 +1082,5 @@ void document.fonts.ready.then(() => forgetMeasurements());
 drawTake();
 rail.refresh();
 setPoster(false);
+if (openedFromLink) status("Opened a shared look");
 void loadFromQuery();
