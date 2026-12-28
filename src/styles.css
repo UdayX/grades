@@ -88,6 +88,15 @@ h1, h2, p { margin: 0; }
   height: 100dvh;
   display: grid;
   grid-template-rows: 44px 1fr;
+  /* The page is served viewport-fit=cover, so without this the bar, the rail
+     and the take strip run under the notch, the rounded corners and the home
+     indicator. Held once here, for the whole tool, rather than on each piece.
+     The landing is not inside this and carries its own. */
+  padding:
+    env(safe-area-inset-top)
+    env(safe-area-inset-right)
+    env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
 }
 
 /* ---------------------------------------------------------------- top bar */
@@ -634,7 +643,7 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.25); }
   /* Over the artwork, not over the controls: at the bottom it sat across the
      take strip, and at the bottom right it covered a button. */
   left: 50%;
-  top: 58px;
+  top: calc(58px + env(safe-area-inset-top));
   transform: translateX(-50%) translateY(-8px);
   padding: 10px 16px;
   border-radius: var(--radius-control);
@@ -709,7 +718,7 @@ body.bare .panel { border-radius: 0; }
   /* "New cut" is the one control that makes the thing worth touching, and it
      is a thumb's reach from the bottom of a phone. It pins to the foot of the
      sheet rather than scrolling away under twenty sliders. */
-  .rail-foot { padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); }
+  .rail-foot { padding: 10px 14px; }
 }
 
 /* ------------------------------------------------------------ touch targets
