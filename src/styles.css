@@ -790,6 +790,17 @@ html:has(.intro-up) { scroll-behavior: smooth; }
   inset: 0;
 }
 
+/* The app is one screen and never scrolls, so the document is pinned to the
+   viewport's height and clipped. The landing is a page and has to scroll, so
+   while it is up the pin comes off. */
+html:has(.intro-up) { height: auto; }
+
+body.intro-up {
+  height: auto;
+  min-height: 100%;
+  overflow: visible;
+}
+
 /* While the intro is up the canvas is not a panel in an app, it is one of the
    page's two fields: it takes the whole screen, loses the card's corners and
    gutters, and meets the type's field on a straight edge. The chrome leaves
@@ -932,9 +943,69 @@ html:has(.intro-up) { scroll-behavior: smooth; }
 
 .intro-foot { display: flex; flex-direction: column; gap: 16px; }
 
+/* A plain bar: the name, a few links, one action. It sits after the hero in
+   the source, so it is simply not there on the first screen and sticks from
+   the moment the sections begin — no script, and nothing to hide and show.
+   Solid ground, because it passes over live colour as the page moves. */
+/* A jump lands the section's own top at y=0, where the sticky bar is already
+   sitting, so the heading arrives underneath it. The sections keep the bar's
+   height clear above them. */
+.intro-section,
+.intro-foot,
+.intro-hero { scroll-margin-top: 64px; }
+
+.intro-nav {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 3vw, 36px);
+  padding: 12px clamp(22px, 7vw, 96px);
+  background: var(--ground);
+}
+
+.intro-nav-mark {
+  font-size: var(--fs-section);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.intro-nav-links {
+  display: flex;
+  gap: clamp(14px, 2.4vw, 30px);
+  margin-right: auto;
+  font-size: var(--fs-body);
+}
+
+.intro-nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.intro-nav-links a:hover { color: var(--text); }
+
+.intro-nav .btn { flex: none; }
+
+/* Read as an about, the page carries a close button pinned to the corner the
+   bar's action already occupies. The bar gives it the room. */
+.intro-about .intro-nav { padding-right: 76px; }
+
+/* On a phone the links would crowd the name and the action off the bar; the
+   headings below are a few thumb-flicks away in any case. */
+@media (max-width: 700px) {
+  .intro-nav-links { display: none; }
+  .intro-nav-mark { margin-right: auto; }
+}
+
 /* Only there when the page is being read as an about, after the app is up. */
 .intro-close {
-  position: absolute;
+  position: fixed;
+  /* Above the sticky bar, which otherwise paints over it the moment the page
+     is scrolled and leaves the about with no way out. */
+  z-index: 10;
   top: 14px;
   right: 14px;
   width: 44px;

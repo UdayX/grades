@@ -152,7 +152,7 @@
          picture of it. -->
     <div class="intro" id="intro" aria-labelledby="intro-title" hidden>
       <div class="intro-scroll" id="intro-scroll">
-        <section class="intro-hero">
+        <section class="intro-hero" id="intro-top">
           <div class="intro-field">
           <h1 class="intro-title" id="intro-title">Music as a gradient.</h1>
           <p class="intro-lede">
@@ -171,6 +171,16 @@
           <a class="intro-more" href="#intro-what">How it reads a track</a>
           </div>
         </section>
+
+        <nav class="intro-nav" aria-label="This page">
+          <a class="intro-nav-mark" href="#intro-top">grades</a>
+          <div class="intro-nav-links">
+            <a href="#intro-what">How it reads a track</a>
+            <a href="#intro-draws">What it draws</a>
+            <a href="#intro-live">Live audio</a>
+          </div>
+          <button class="btn" id="intro-demo-3" type="button">Play the demo</button>
+        </nav>
 
         <section class="intro-section" id="intro-what">
           <h3 class="intro-h">Everything on screen was read off the audio</h3>
@@ -191,7 +201,7 @@
           </p>
         </section>
 
-        <section class="intro-section">
+        <section class="intro-section" id="intro-draws">
           <h3 class="intro-h">Four things it draws</h3>
 
           <figure class="intro-fig">
@@ -256,7 +266,7 @@
           </p>
         </section>
 
-        <section class="intro-section">
+        <section class="intro-section" id="intro-live">
           <h3 class="intro-h">It takes live audio too</h3>
           <p>
             Point a phone at a room, or send a DJ set through a loopback device

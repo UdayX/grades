@@ -998,6 +998,7 @@ function showIntro(asAbout: boolean) {
   // Everything but the canvas goes, so the hero's backdrop is the visual
   // alone and not a ghost of the controls showing through the scrim.
   document.body.classList.add("intro-up");
+  document.body.classList.toggle("intro-about", asAbout);
   if (!asAbout && !engine.source) lendCanvasToHero();
   // Nothing behind it should be reachable by tab or by pointer while it is up.
   appEl.setAttribute("inert", "");
@@ -1008,7 +1009,11 @@ function hideIntro() {
   if (intro.hidden) return;
   giveCanvasBack();
   intro.hidden = true;
-  document.body.classList.remove("intro-up");
+  // An anchor on this page overwrites `#p=`, so the look is put back as soon
+  // as the page is left; otherwise reading the about would quietly cost
+  // someone the composition their link was carrying.
+  history.replaceState(null, "", encode(params) || location.pathname + location.search);
+  document.body.classList.remove("intro-up", "intro-about");
   appEl.removeAttribute("inert");
   // Remembered per browser, not per look: a link to a composition should open
   // on the composition.
@@ -1019,7 +1024,7 @@ function hideIntro() {
   }
 }
 
-for (const id of ["intro-demo", "intro-demo-2"]) {
+for (const id of ["intro-demo", "intro-demo-2", "intro-demo-3"]) {
   $(id).addEventListener("click", () => {
     hideIntro();
     void loadTrackURL("demo.mp3");
